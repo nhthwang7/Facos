@@ -1,0 +1,704 @@
+<Window x:Class="TopBar.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cài đặt Facos"
+        Width="700"
+        Height="530"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="#161619"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource AppFontFamily}"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <Style x:Key="SidebarTabBtn" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#D4D4D8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1EFFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2563EB" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Thẻ nhóm cài đặt kiểu macOS -->
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="BorderBrush" Value="#22FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <!-- Công tắc gạt tắt/mở kiểu Apple / macOS (xanh lá khi bật, xám khi tắt) -->
+        <Style x:Key="MacToggleSwitch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ContentPresenter Grid.Column="0"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,12,0" />
+
+                            <Border x:Name="Track"
+                                    Grid.Column="1"
+                                    Width="38"
+                                    Height="22"
+                                    CornerRadius="11"
+                                    Background="#3F3F46"
+                                    VerticalAlignment="Center">
+                                <Border x:Name="Thumb"
+                                        Width="18"
+                                        Height="18"
+                                        CornerRadius="9"
+                                        Background="White"
+                                        HorizontalAlignment="Left"
+                                        Margin="2,0,0,0" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#34C759" />
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.92" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Thẻ chọn Theme trực quan (Tối / Sáng / Liquid Glass / Kính mờ) -->
+        <Style x:Key="ThemePreviewCard" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="Background" Value="#16FFFFFF" />
+            <Setter Property="BorderBrush" Value="#28FFFFFF" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="CardBd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBd" Property="Background" Value="#24FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CardBd" Property="BorderBrush" Value="#3B82F6" />
+                                <Setter TargetName="CardBd" Property="Background" Value="#243B82F6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#A1A1AA" />
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,2,0,6" />
+        </Style>
+
+        <Style x:Key="SettingsInputBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#242429" />
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="BorderBrush" Value="#3FFFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CaretBrush" Value="#F4F4F5" />
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingsActionBtn" TargetType="Button">
+            <Setter Property="Background" Value="#24FFFFFF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="11,6" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#38FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentDotBtn" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Ellipse x:Name="Dot"
+                                 Fill="{TemplateBinding Background}"
+                                 Stroke="#66FFFFFF"
+                                 StrokeThickness="1.5" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Dot" Property="Stroke" Value="White" />
+                                <Setter TargetName="Dot" Property="StrokeThickness" Value="2.2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ComboBox tối bo góc đồng bộ (hiển thị đúng Label qua ToString) -->
+        <Style x:Key="DarkComboBox" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="Background" Value="#242429" />
+            <Setter Property="BorderBrush" Value="#3FFFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Bd"
+                                                Background="#242429"
+                                                BorderBrush="#33FFFFFF"
+                                                BorderThickness="1"
+                                                CornerRadius="8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="28" />
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="1"
+                                                      Data="M7,10 L12,15 L17,10 Z"
+                                                      Fill="#D4D4D8"
+                                                      Width="10"
+                                                      Height="6"
+                                                      Stretch="Uniform"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#2E2E36" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <ContentPresenter Margin="10,0,28,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}" />
+
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Placement="Bottom"
+                                   PopupAnimation="Fade">
+                                <Border Background="#F21E1E24"
+                                        BorderBrush="#44FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Margin="0,4,0,0"
+                                        Padding="4"
+                                        MinWidth="{TemplateBinding ActualWidth}">
+                                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#F4F4F5" />
+                        <Setter Property="Padding" Value="10,6" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemBd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBd" Property="Background" Value="#2563EB" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBd" Property="Background" Value="#333B82F6" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border BorderBrush="#2EFFFFFF" BorderThickness="1" Background="#CC141418">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="184" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- SIDEBAR TRÁI -->
+            <Border Grid.Column="0" Background="#801A1A20" BorderBrush="#22FFFFFF" BorderThickness="0,0,1,0" Padding="12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,4,0,16" MouseLeftButtonDown="TitleBar_MouseDown">
+                        <Ellipse Width="11" Height="11" Fill="#FF5F56" Margin="0,0,6,0" Cursor="Hand" MouseLeftButtonUp="CloseDot_Click" ToolTip="Đóng" />
+                        <Ellipse Width="11" Height="11" Fill="#FFBD2E" Margin="0,0,6,0" />
+                        <Ellipse Width="11" Height="11" Fill="#27C93F" Margin="0,0,10,0" />
+                        <TextBlock Text="Facos" Foreground="#F4F4F5" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Top">
+                        <RadioButton x:Name="TabGeneralBtn" Style="{StaticResource SidebarTabBtn}" Content="Chung" IsChecked="True" Checked="TabChanged" />
+                        <RadioButton x:Name="TabAppearanceBtn" Style="{StaticResource SidebarTabBtn}" Content="Giao diện" Checked="TabChanged" />
+                        <RadioButton x:Name="TabDockBtn" Style="{StaticResource SidebarTabBtn}" Content="Dock (macOS)" Checked="TabChanged" />
+                        <RadioButton x:Name="TabModulesBtn" Style="{StaticResource SidebarTabBtn}" Content="Control Center" Checked="TabChanged" />
+                        <RadioButton x:Name="TabTranslateBtn" Style="{StaticResource SidebarTabBtn}" Content="Dịch &amp; Hệ thống" Checked="TabChanged" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom" Margin="4,0,4,4">
+                        <Button Style="{StaticResource SettingsActionBtn}"
+                                Content="Đóng (Esc)"
+                                Click="CloseButton_Click" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- NỘI DUNG PHẢI -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="44" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseDown" Padding="20,0">
+                    <TextBlock x:Name="PageHeaderText"
+                               Text="Cài đặt chung"
+                               Foreground="#F4F4F5"
+                               FontSize="15.5"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </Border>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,2,20,18">
+                    <Grid>
+                        <!-- TAB 1: CHUNG -->
+                        <StackPanel x:Name="PanelGeneral" Visibility="Visible">
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="HỆ THỐNG &amp; HÀNH VI" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkAutostart" Style="{StaticResource MacToggleSwitch}" Content="Tự động mở cùng Windows" Checked="GeneralOption_Changed" Unchecked="GeneralOption_Changed" />
+                                    <CheckBox x:Name="ChkHideFullscreen" Style="{StaticResource MacToggleSwitch}" Content="Tự ẩn TopBar &amp; Dynamic Island khi mở toàn màn hình" Checked="GeneralOption_Changed" Unchecked="GeneralOption_Changed" />
+                                    <CheckBox x:Name="ChkHideIslandIdle" Style="{StaticResource MacToggleSwitch}" Content="Ẩn Dynamic Island khi đang nghỉ" Checked="GeneralOption_Changed" Unchecked="GeneralOption_Changed" />
+                                    <CheckBox x:Name="ChkThawCollapse" Style="{StaticResource MacToggleSwitch}" Content="Thu gọn icon phụ sau nút ‹ (kiểu Thaw)" Checked="GeneralOption_Changed" Unchecked="GeneralOption_Changed" />
+                                    <CheckBox x:Name="ChkThawHoverScroll" Style="{StaticResource MacToggleSwitch}" Content="Di chuột vào nút ‹ hoặc cuộn để mở icon ẩn" Checked="GeneralOption_Changed" Unchecked="GeneralOption_Changed" />
+                                    <CheckBox x:Name="ChkZenMode" Style="{StaticResource MacToggleSwitch}" Content="Zen Mode — thu gọn tối đa thanh Bar để tập trung" Checked="GeneralOption_Changed" Unchecked="GeneralOption_Changed" />
+                                    <CheckBox x:Name="ChkEcoMode" Style="{StaticResource MacToggleSwitch}" Content="Chế độ siêu nhẹ (Eco Mode — tắt animation phụ)" Checked="GeneralOption_Changed" Unchecked="GeneralOption_Changed" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 2: GIAO DIỆN (GỌN ĐẸP, CHỈ 4 THEME CHÍNH CÓ SẴN) -->
+                        <StackPanel x:Name="PanelAppearance" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="CHỦ ĐỀ TOPBAR" />
+                            <UniformGrid Columns="4" Margin="-4,0,-4,10">
+                                <RadioButton x:Name="ThemeCardDark" Style="{StaticResource ThemePreviewCard}" Tag="Dark" Checked="ThemeCard_Checked">
+                                    <StackPanel>
+                                        <Border Height="36" CornerRadius="7" Background="#FF141418" BorderBrush="#33FFFFFF" BorderThickness="1" Margin="0,0,0,6">
+                                            <Border Height="8" VerticalAlignment="Top" Background="#FF1E1E24" CornerRadius="6,6,0,0" />
+                                        </Border>
+                                        <TextBlock Text="Tối" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <RadioButton x:Name="ThemeCardLight" Style="{StaticResource ThemePreviewCard}" Tag="Light" Checked="ThemeCard_Checked">
+                                    <StackPanel>
+                                        <Border Height="36" CornerRadius="7" Background="#FFF1F5F9" BorderBrush="#44000000" BorderThickness="1" Margin="0,0,0,6">
+                                            <Border Height="8" VerticalAlignment="Top" Background="#FFE2E8F0" CornerRadius="6,6,0,0" />
+                                        </Border>
+                                        <TextBlock Text="Sáng" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <RadioButton x:Name="ThemeCardLiquid" Style="{StaticResource ThemePreviewCard}" Tag="LiquidGlass" Checked="ThemeCard_Checked">
+                                    <StackPanel>
+                                        <Border Height="36" CornerRadius="7" Margin="0,0,0,6" BorderThickness="1.2">
+                                            <Border.BorderBrush>
+                                                <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.9,1">
+                                                    <GradientStop Color="#E6FFFFFF" Offset="0" />
+                                                    <GradientStop Color="#1AFFFFFF" Offset="0.4" />
+                                                    <GradientStop Color="#8CFFFFFF" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.BorderBrush>
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#77E0F2FE" Offset="0" />
+                                                    <GradientStop Color="#44BFDBFE" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Ellipse Width="28" Height="10" Fill="#88FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,3,0,0" />
+                                        </Border>
+                                        <TextBlock Text="Liquid Glass" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <RadioButton x:Name="ThemeCardBlur" Style="{StaticResource ThemePreviewCard}" Tag="Blur" Checked="ThemeCard_Checked">
+                                    <StackPanel>
+                                        <Border Height="36" CornerRadius="7" Background="#9918181C" BorderBrush="#40FFFFFF" BorderThickness="1" Margin="0,0,0,6">
+                                            <Border Height="8" VerticalAlignment="Top" Background="#AA27272A" CornerRadius="6,6,0,0" />
+                                        </Border>
+                                        <TextBlock Text="Kính mờ" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="KHUNG, VIỀN &amp; KÍCH THƯỚC" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Khung thanh TopBar" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="CmbBarGeometry" Style="{StaticResource DarkComboBox}" SelectionChanged="Appearance_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Viền thanh TopBar" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="CmbBarBorder" Style="{StaticResource DarkComboBox}" SelectionChanged="Appearance_Changed" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Khoảng cách icon (Thaw)" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="CmbBarSpacing" Style="{StaticResource DarkComboBox}" SelectionChanged="Appearance_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock Text="Chiều cao thanh TopBar" Foreground="#D4D4D8" FontSize="12" VerticalAlignment="Center" />
+                                                <TextBlock x:Name="BarHeightValueText" Text="30 px" Foreground="#60A5FA" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <Slider x:Name="BarHeightSlider" Minimum="26" Maximum="38" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="BarHeightSlider_ValueChanged" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="DYNAMIC ISLAND &amp; MÀU NHẤN" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Chủ đề Dynamic Island" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="CmbIslandTheme" Style="{StaticResource DarkComboBox}" SelectionChanged="Appearance_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Hiệu ứng khi ấn nút" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="CmbClickEffect" Style="{StaticResource DarkComboBox}" SelectionChanged="Appearance_Changed" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <DockPanel>
+                                        <TextBlock Text="Màu nhấn hệ thống" Foreground="#D4D4D8" FontSize="12" VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource AccentDotBtn}" Background="#3B82F6" Tag="#3B82F6" Click="AccentSwatch_Click" ToolTip="Xanh dương" />
+                                            <Button Style="{StaticResource AccentDotBtn}" Background="#A855F7" Tag="#A855F7" Click="AccentSwatch_Click" ToolTip="Tím" />
+                                            <Button Style="{StaticResource AccentDotBtn}" Background="#F43F5E" Tag="#F43F5E" Click="AccentSwatch_Click" ToolTip="Hồng đỏ" />
+                                            <Button Style="{StaticResource AccentDotBtn}" Background="#10B981" Tag="#10B981" Click="AccentSwatch_Click" ToolTip="Xanh lá" />
+                                            <Button Style="{StaticResource AccentDotBtn}" Background="#F59E0B" Tag="#F59E0B" Click="AccentSwatch_Click" ToolTip="Vàng cam" />
+                                            <Button Style="{StaticResource AccentDotBtn}" Background="#71717A" Tag="#71717A" Margin="0" Click="AccentSwatch_Click" ToolTip="Xám" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 3: DOCK (MACOS / OPENTASKBAR) -->
+                        <StackPanel x:Name="PanelDock" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="FACOS DOCK &amp; TASKBAR WINDOWS" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkEnableMacDock" Style="{StaticResource MacToggleSwitch}" Content="Bật Facos Dock nổi kiểu macOS" Checked="DockOption_Changed" Unchecked="DockOption_Changed" />
+                                    <CheckBox x:Name="ChkReplaceWindowsTaskbar" Style="{StaticResource MacToggleSwitch}" Content="Ẩn thanh Taskbar mặc định của Windows khi bật Dock" Checked="DockOption_Changed" Unchecked="DockOption_Changed" />
+                                    <CheckBox x:Name="ChkDockSmartHide" Style="{StaticResource MacToggleSwitch}" Content="Tự ẩn Dock thành ô vuông nhỏ khi phóng to / toàn màn hình" Checked="DockOption_Changed" Unchecked="DockOption_Changed" />
+                                    <CheckBox x:Name="ChkDockAutoHide" Style="{StaticResource MacToggleSwitch}" Content="Luôn tự động ẩn Dock (Auto-Hide khi rời chuột)" Checked="DockOption_Changed" Unchecked="DockOption_Changed" />
+                                    <CheckBox x:Name="ChkDockShowRunningApps" Style="{StaticResource MacToggleSwitch}" Content="Hiển thị các ứng dụng đang mở thêm trên Dock" Checked="DockOption_Changed" Unchecked="DockOption_Changed" />
+                                    <CheckBox x:Name="ChkDockShowDownloadsStack" Style="{StaticResource MacToggleSwitch}" Content="Hiển thị chồng thư mục Tải xuống (Downloads Stack)" Checked="DockOption_Changed" Unchecked="DockOption_Changed" />
+                                    <CheckBox x:Name="ChkDockShowTrash" Style="{StaticResource MacToggleSwitch}" Content="Hiển thị Thùng rác trên Dock" Checked="DockOption_Changed" Unchecked="DockOption_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="VỊ TRÍ, KÍCH THƯỚC &amp; TẦN SỐ QUÉT (HZ)" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <TextBlock Text="Cạnh đặt Dock trên màn hình" Foreground="#A1A1AA" FontSize="11.5" Margin="0,0,0,4" />
+                                    <ComboBox x:Name="CmbDockEdge" Style="{StaticResource DarkComboBox}" SelectionChanged="DockCombo_Changed" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,2,0,4">
+                                        <TextBlock Text="Kích thước biểu tượng Dock" Foreground="#E4E4E7" FontSize="12.5" />
+                                        <TextBlock x:Name="DockIconSizeValueText" Text="46 px" Foreground="#60A5FA" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider x:Name="DockIconSizeSlider" Minimum="36" Maximum="64" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="DockIconSizeSlider_ValueChanged" Margin="0,0,0,10" />
+
+                                    <Grid Margin="0,2,0,4">
+                                        <TextBlock Text="Phóng to gợn sóng khi rê chuột (Wave Magnification)" Foreground="#E4E4E7" FontSize="12.5" />
+                                        <TextBlock x:Name="DockMagValueText" Text="1.45x" Foreground="#60A5FA" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider x:Name="DockMagSlider" Minimum="1.0" Maximum="1.75" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="DockMagSlider_ValueChanged" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,2,0,4">
+                                        <TextBlock Text="Tần số quét chuyển động (FPS / Hz)" Foreground="#E4E4E7" FontSize="12.5" />
+                                        <TextBlock x:Name="RefreshRateValueText" Text="Theo hệ thống" Foreground="#60A5FA" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider x:Name="RefreshRateSlider"
+                                            Minimum="0"
+                                            Maximum="6"
+                                            TickFrequency="1"
+                                            TickPlacement="BottomRight"
+                                            IsSnapToTickEnabled="True"
+                                            ValueChanged="RefreshRateSlider_ValueChanged"
+                                            Margin="0,0,0,4" />
+                                    <UniformGrid Columns="7" Margin="0,0,0,2">
+                                        <Button Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="10.5" Cursor="Hand" Content="15" Tag="0" Click="RefreshRateLabel_Click" />
+                                        <Button Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="10.5" Cursor="Hand" Content="30" Tag="1" Click="RefreshRateLabel_Click" />
+                                        <Button Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="10.5" Cursor="Hand" Content="45" Tag="2" Click="RefreshRateLabel_Click" />
+                                        <Button Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="10.5" Cursor="Hand" Content="60" Tag="3" Click="RefreshRateLabel_Click" />
+                                        <Button Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="10.5" Cursor="Hand" Content="90" Tag="4" Click="RefreshRateLabel_Click" />
+                                        <Button Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="10.5" Cursor="Hand" Content="120" Tag="5" Click="RefreshRateLabel_Click" />
+                                        <Button Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="10.5" Cursor="Hand" Content="Hệ thống" Tag="6" Click="RefreshRateLabel_Click" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource SettingsCard}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right"
+                                            Style="{StaticResource SettingsActionBtn}"
+                                            Content="Khôi phục Taskbar ngay"
+                                            Click="RestoreTaskbarBtn_Click" />
+                                    <TextBlock Text="Nếu cần khôi phục khẩn cấp Taskbar Windows từ dòng lệnh: chạy Facos.exe --restore"
+                                               Foreground="#9CA3AF"
+                                               FontSize="11.5"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,12,0" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 4: CONTROL CENTER & MODULE (NÚT GẠT KIỂU MACOS) -->
+                        <StackPanel x:Name="PanelModules" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="THANH BÊN TRÁI &amp; CỬA SỔ" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkModActiveApp" Style="{StaticResource MacToggleSwitch}" Content="Tên ứng dụng đang mở (Finder / Chrome… + mở cửa sổ mới)" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModRunningApps" Style="{StaticResource MacToggleSwitch}" Content="Dãy icon ứng dụng đang chạy" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModBgApps" Style="{StaticResource MacToggleSwitch}" Content="Ứng dụng chạy ngầm (^ mở khay icon)" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModSearch" Style="{StaticResource MacToggleSwitch}" Content="Tìm kiếm nhanh (Spotlight)" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="CONTROL CENTER &amp; THANH BÊN PHẢI" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkModControlCenter" Style="{StaticResource MacToggleSwitch}" Content="Control Center (Trung tâm điều khiển macOS)" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModWeather" Style="{StaticResource MacToggleSwitch}" Content="Thời tiết trên thanh Bar" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModTimer" Style="{StaticResource MacToggleSwitch}" Content="Hẹn giờ / Pomodoro" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModWifi" Style="{StaticResource MacToggleSwitch}" Content="Wi-Fi trên thanh Bar" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModBluetooth" Style="{StaticResource MacToggleSwitch}" Content="Bluetooth trên thanh Bar" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModBrightness" Style="{StaticResource MacToggleSwitch}" Content="Độ sáng &amp; Night Light" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModVolume" Style="{StaticResource MacToggleSwitch}" Content="Âm thanh trên thanh Bar" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModBattery" Style="{StaticResource MacToggleSwitch}" Content="Pin" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModKeyboard" Style="{StaticResource MacToggleSwitch}" Content="Ngôn ngữ bàn phím (VIE / ENG)" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModClock" Style="{StaticResource MacToggleSwitch}" Content="Ngày giờ &amp; Lịch tháng" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="DYNAMIC ISLAND &amp; HỐ ĐEN" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkModDropShelf" Style="{StaticResource MacToggleSwitch}" Content="Hố đen Dynamic Island (chỉ hiện khi kéo file / thả vào lưu trữ)" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModMic" Style="{StaticResource MacToggleSwitch}" Content="Theo dõi Micro" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModMedia" Style="{StaticResource MacToggleSwitch}" Content="Điều khiển Nhạc" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModClipboard" Style="{StaticResource MacToggleSwitch}" Content="Theo dõi Clipboard" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                    <CheckBox x:Name="ChkModTranslate" Style="{StaticResource MacToggleSwitch}" Content="Dịch nhanh (Phím tắt)" Checked="ModuleOption_Changed" Unchecked="ModuleOption_Changed" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 4: DỊCH & HỆ THỐNG -->
+                        <StackPanel x:Name="PanelTranslate" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="PHÍM TẮT &amp; NGÔN NGỮ DỊCH" />
+                            <Border Style="{StaticResource SettingsCard}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Dịch chữ đang chọn" Foreground="#9CA3AF" FontSize="11" Margin="0,0,0,3" />
+                                            <TextBox x:Name="TxtSelHotkey" Style="{StaticResource SettingsInputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Dịch màn hình" Foreground="#9CA3AF" FontSize="11" Margin="0,0,0,3" />
+                                            <TextBox x:Name="TxtScreenHotkey" Style="{StaticResource SettingsInputBox}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Ngôn ngữ đích (mặc định vi)" Foreground="#9CA3AF" FontSize="11" Margin="0,0,0,3" />
+                                            <TextBox x:Name="TxtTargetLang" Style="{StaticResource SettingsInputBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Ngôn ngữ OCR (mặc định en-US)" Foreground="#9CA3AF" FontSize="11" Margin="0,0,0,3" />
+                                            <TextBox x:Name="TxtOcrLang" Style="{StaticResource SettingsInputBox}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="DeepL API Free Key (tùy chọn, để trống sẽ dùng Google/MyMemory)" Foreground="#9CA3AF" FontSize="11" Margin="0,0,0,3" />
+                                    <TextBox x:Name="TxtDeepLKey" Style="{StaticResource SettingsInputBox}" />
+                                </StackPanel>
+                            </Border>
+
+                            <WrapPanel>
+                                <Button Style="{StaticResource SettingsActionBtn}"
+                                        Background="#2563EB"
+                                        Content="Lưu cấu hình dịch"
+                                        Margin="0,0,8,6"
+                                        Click="SaveTranslateSettings_Click" />
+                                <Button Style="{StaticResource SettingsActionBtn}"
+                                        Content="Mở thư mục dữ liệu"
+                                        Margin="0,0,8,6"
+                                        Click="OpenDataFolder_Click" />
+                                <Button Style="{StaticResource SettingsActionBtn}"
+                                        Content="Khôi phục mặc định"
+                                        Margin="0,0,0,6"
+                                        Click="ResetDefaults_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

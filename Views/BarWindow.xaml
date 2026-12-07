@@ -1,0 +1,1178 @@
+<Window x:Class="TopBar.Views.BarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Facos"
+        Height="30"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent"
+        FontFamily="{StaticResource AppFontFamily}">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="BarSlideTransform" Y="0" />
+        </Grid.RenderTransform>
+
+        <!-- Nền riêng cho chế độ Floating pill (bo góc tách khỏi mép màn hình) -->
+        <Border x:Name="FloatingBarBorder"
+                Margin="8,3,8,1"
+                CornerRadius="12"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                IsHitTestVisible="False" />
+
+        <!-- Viền mờ cực nhẹ dưới đáy thanh (ẩn khi nền trong suốt hoàn toàn hoặc Floating) -->
+        <Border x:Name="BarBottomHairline" BorderBrush="#1AFFFFFF" BorderThickness="0,0,0,1" IsHitTestVisible="False" />
+
+        <DockPanel x:Name="MainDockPanel"
+                   LastChildFill="True"
+                   Margin="8,0,10,0"
+                   Background="#01000000"
+                   MouseWheel="MainDockPanel_MouseWheel">
+            <!-- BÊN TRÁI: LOGO HỆ THỐNG + APP ĐANG MỞ + MENU + TÌM KIẾM + ỨNG DỤNG ĐANG CHẠY -->
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="MenuWindowsBtn"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="8,4"
+                        Click="MenuWindowsBtn_Click"
+                        ToolTip="Hệ thống">
+                    <Path Data="{StaticResource IconWindows}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="13"
+                          Height="13"
+                          Stretch="Uniform" />
+                </Button>
+
+                <Button x:Name="ActiveAppBtn"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        FontWeight="SemiBold"
+                        Content="Finder"
+                        Click="ActiveAppBtn_Click"
+                        ToolTip="Ứng dụng đang hoạt động (Nhấn để thao tác hoặc Ghim lên trên cùng)" />
+
+                <Button x:Name="MenuDocsBtn"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Content="Tài liệu"
+                        Click="MenuDocsBtn_Click" />
+
+                <Button x:Name="MenuUtilsBtn"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Content="Tiện ích"
+                        Click="MenuUtilsBtn_Click" />
+
+                <Button x:Name="MenuWindowsMgrBtn"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Content="Cửa sổ"
+                        Click="MenuWindowsMgrBtn_Click" />
+
+                <!-- Tìm kiếm nhanh -->
+                <Button x:Name="SearchButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="7,4"
+                        Click="SearchButton_Click"
+                        ToolTip="Tìm kiếm nhanh"
+                        Visibility="Collapsed">
+                    <Path Data="{StaticResource IconSearch}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="13"
+                          Height="13"
+                          Stretch="Uniform" />
+                </Button>
+
+                <Border x:Name="RunningAppsSeparator"
+                        Width="1"
+                        Height="14"
+                        Background="{DynamicResource SeparatorBrush}"
+                        Margin="4,0,4,0"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed" />
+
+                <StackPanel x:Name="RunningAppsPanel"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed" />
+            </StackPanel>
+
+            <!-- BÊN PHẢI: [THAW ‹/›] [NHÓM PHỤ: THỜI TIẾT..ÂM THANH] [PIN] [VIE] [CONTROL CENTER] [THÔNG BÁO] [NGÀY GIỜ] -->
+            <StackPanel x:Name="RightBarPanel" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <!-- Nút thu gọn / hiện các icon phụ (lấy cảm hứng từ Thaw) -->
+                <Button x:Name="ThawToggleBtn"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,3"
+                        Click="ThawToggleBtn_Click"
+                        MouseEnter="ThawToggleBtn_MouseEnter"
+                        ToolTip="Thu gọn / Hiện icon phụ trên thanh TopBar (Thaw)"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="ThawChevronText"
+                               Text="‹"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource BarMutedTextBrush}"
+                               VerticalAlignment="Center" />
+                </Button>
+
+                <StackPanel x:Name="ThawSecondaryPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Thời tiết -->
+                    <Button x:Name="WeatherButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="7,3"
+                        Click="WeatherButton_Click"
+                        MouseRightButtonUp="WeatherButton_MouseRightButtonUp"
+                        Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path x:Name="WeatherIconPath"
+                              Data="{StaticResource IconSun}"
+                              Fill="#FBBF24"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform"
+                              Margin="0,0,5,0" />
+                        <TextBlock x:Name="WeatherTextBlock"
+                                   Text="--°C"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Hẹn giờ -->
+                <Button x:Name="TimerButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,3"
+                        Click="TimerButton_Click"
+                        ToolTip="Hẹn giờ / Pomodoro"
+                        Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path x:Name="TimerIconPath"
+                              Data="{StaticResource IconTimer}"
+                              Fill="{DynamicResource BarTextBrush}"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform" />
+                        <TextBlock x:Name="TimerTextBlock"
+                                   Text=""
+                                   Margin="4,0,0,0"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBlueBrush}"
+                                   Visibility="Collapsed"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Ứng dụng chạy ngầm / Khay ẩn (^ giống Windows 11) -->
+                <Button x:Name="BgAppsButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,4"
+                        Click="BgAppsButton_Click"
+                        ToolTip="Ứng dụng chạy ngầm &amp; Khay ẩn"
+                        Visibility="Collapsed">
+                    <Path Data="{StaticResource IconChevronUp}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="11"
+                          Height="7"
+                          Stretch="Uniform" />
+                </Button>
+
+                <!-- Wi-Fi -->
+                <Button x:Name="WifiButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,4"
+                        Click="WifiButton_Click"
+                        ToolTip="Wi-Fi"
+                        Visibility="Collapsed">
+                    <Path x:Name="WifiIconPath"
+                          Data="{StaticResource IconWifi}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="14"
+                          Height="12"
+                          Stretch="Uniform" />
+                </Button>
+
+                <!-- Bluetooth -->
+                <Button x:Name="BluetoothButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,4"
+                        Click="BluetoothButton_Click"
+                        ToolTip="Bluetooth"
+                        Visibility="Collapsed">
+                    <Path x:Name="BluetoothIconPath"
+                          Data="{StaticResource IconBluetooth}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="12"
+                          Height="13"
+                          Stretch="Uniform" />
+                </Button>
+
+                <!-- Độ sáng & Ánh sáng đêm -->
+                <Button x:Name="DisplayButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,4"
+                        Click="DisplayButton_Click"
+                        ToolTip="Độ sáng &amp; Ánh sáng đêm"
+                        Visibility="Collapsed">
+                    <Path Data="{StaticResource IconBrightness}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="13"
+                          Height="13"
+                          Stretch="Uniform" />
+                </Button>
+
+                <!-- Âm thanh -->
+                <Button x:Name="VolumeButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,3"
+                        Click="VolumeButton_Click"
+                        MouseWheel="VolumeButton_MouseWheel"
+                        ToolTip="Âm thanh (Cuộn chuột để tăng/giảm)"
+                        Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path x:Name="VolumeIconPath"
+                              Data="{StaticResource IconVolume}"
+                              Fill="{DynamicResource BarTextBrush}"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform"
+                              Margin="0,0,4,0" />
+                        <TextBlock x:Name="VolumeTextBlock"
+                                   Text="100%"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                </StackPanel>
+
+                <!-- Pin -->
+                <Button x:Name="BatteryButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="7,3"
+                        Margin="1,2"
+                        Click="BatteryButton_Click"
+                        Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Grid Width="20" Height="11" Margin="0,0,5,0" VerticalAlignment="Center">
+                            <Border x:Name="BatteryOutline"
+                                    BorderBrush="{DynamicResource BarTextBrush}"
+                                    BorderThickness="1.3"
+                                    CornerRadius="2.5"
+                                    Margin="0,0,2,0"
+                                    Padding="1.5">
+                                <Border x:Name="BatteryFillBar"
+                                        HorizontalAlignment="Left"
+                                        Width="10"
+                                        CornerRadius="1.2"
+                                        Background="{DynamicResource BarTextBrush}" />
+                            </Border>
+                            <Border x:Name="BatteryCap"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Width="2"
+                                    Height="5"
+                                    CornerRadius="0,1,1,0"
+                                    Background="{DynamicResource BarTextBrush}" />
+                        </Grid>
+                        <TextBlock x:Name="BatteryTextBlock"
+                                   Text="100%"
+                                   FontSize="12.5"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource BarTextBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Ngôn ngữ bàn phím (VIE / ENG) -->
+                <Button x:Name="KeyboardButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,3"
+                        Click="KeyboardButton_Click"
+                        MouseRightButtonUp="KeyboardButton_RightClick"
+                        ToolTip="Ngôn ngữ bàn phím (Nhấn để chọn • Chuột phải để chuyển nhanh)"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="KeyboardTextBlock"
+                               Text="VIE"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </Button>
+
+                <!-- Control Center (Trung tâm điều khiển macOS) -->
+                <Button x:Name="ControlCenterButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,4"
+                        Click="ControlCenterButton_Click"
+                        ToolTip="Control Center">
+                    <Path Data="{StaticResource IconControlCenter}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="14"
+                          Height="14"
+                          Stretch="Uniform" />
+                </Button>
+
+                <!-- Thông báo (Win+N) -->
+                <Button x:Name="NotificationButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="6,4"
+                        Click="NotificationButton_Click"
+                        ToolTip="Thông báo Windows (Win + N)">
+                    <Path Data="{StaticResource IconBell}"
+                          Fill="{DynamicResource BarTextBrush}"
+                          Width="13"
+                          Height="13"
+                          Stretch="Uniform" />
+                </Button>
+
+                <!-- Ngày giờ -->
+                <Button x:Name="ClockButton"
+                        Style="{StaticResource TopBarMenuButtonStyle}"
+                        Padding="7,3"
+                        Click="ClockButton_Click"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="ClockTextBlock"
+                               Text="Th 5, 03/12  20:30"
+                               VerticalAlignment="Center" />
+                </Button>
+            </StackPanel>
+
+            <!-- Khoảng giữa nhường cho Dynamic Island -->
+            <Grid />
+        </DockPanel>
+
+        <!-- ========================================================= -->
+        <!-- CÁC POPUP MỞ RỘNG (BO GÓC 14, ĐỒNG BỘ MÀU & KÍNH LỎNG)     -->
+        <!-- ========================================================= -->
+
+        <!-- POPUP CONTROL CENTER (MACOS LIQUID GLASS) -->
+        <Popup x:Name="ControlCenterPopup"
+               PlacementTarget="{Binding ElementName=ControlCenterButton}"
+               Placement="Bottom"
+               HorizontalOffset="-245"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="ControlCenterPopup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="18"
+                    Padding="12"
+                    Width="328">
+                <StackPanel>
+                    <!-- Tiêu đề nhỏ giống System Services -->
+                    <DockPanel Margin="2,0,2,8">
+                        <TextBlock Text="Control Center"
+                                   Foreground="{DynamicResource PanelTextBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="CcZenBtn"
+                                    Style="{StaticResource RoundedPillButtonStyle}"
+                                    Content="Zen"
+                                    FontSize="11"
+                                    Padding="8,3"
+                                    Margin="0,0,6,0"
+                                    Click="CcZenBtn_Click"
+                                    ToolTip="Zen Mode — thu gọn tối đa thanh Bar (Thaw)" />
+                            <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                    Padding="6,3"
+                                    Click="CcOpenSettings_Click"
+                                    ToolTip="Cài đặt TopBar">
+                                <Path Data="{StaticResource IconSettings}"
+                                      Fill="{DynamicResource PanelTextBrush}"
+                                      Width="12"
+                                      Height="12"
+                                      Stretch="Uniform" />
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Hàng 1: Cột trái (Wi-Fi, Bluetooth, Night Light) + Cột phải (Now Playing) -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Cột trái: 3 thẻ kết nối & ánh sáng đêm -->
+                        <StackPanel Grid.Column="0">
+                            <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                    HorizontalContentAlignment="Left"
+                                    Padding="8,6"
+                                    Margin="0,0,0,6"
+                                    Click="CcWifiCard_Click"
+                                    MouseRightButtonUp="CcWifiCard_RightClick"
+                                    ToolTip="Nhấn mở chọn Wi-Fi • Chuột phải mở cài đặt">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="CcWifiCircle" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentBlueBrush}" Margin="0,0,8,0">
+                                        <Path Data="{StaticResource IconWifi}" Fill="White" Width="13" Height="11" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center" Width="96">
+                                        <TextBlock Text="Wi-Fi" Foreground="{DynamicResource PanelTextBrush}" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="CcWifiSubText" Text="Đang kiểm tra" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                    HorizontalContentAlignment="Left"
+                                    Padding="8,6"
+                                    Margin="0,0,0,6"
+                                    Click="CcBluetoothCard_Click"
+                                    MouseRightButtonUp="CcBluetoothCard_RightClick"
+                                    ToolTip="Nhấn để Bật/Tắt Bluetooth">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="CcBtCircle" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentBlueBrush}" Margin="0,0,8,0">
+                                        <Path Data="{StaticResource IconBluetooth}" Fill="White" Width="11" Height="13" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center" Width="96">
+                                        <TextBlock Text="Bluetooth" Foreground="{DynamicResource PanelTextBrush}" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="CcBtSubText" Text="Đang kiểm tra" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                    HorizontalContentAlignment="Left"
+                                    Padding="8,6"
+                                    Click="CcNightLightCard_Click"
+                                    ToolTip="Bật / Tắt Ánh sáng đêm (Night Light)">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="CcNightCircle" Width="26" Height="26" CornerRadius="13" Background="#3F3F46" Margin="0,0,8,0">
+                                        <Path Data="{StaticResource IconSleep}" Fill="White" Width="12" Height="12" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center" Width="96">
+                                        <TextBlock Text="Ánh sáng đêm" Foreground="{DynamicResource PanelTextBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="CcNightSubText" Text="Đang tắt" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Cột phải: Đang phát (Now Playing) -->
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource ControlBgBrush}"
+                                CornerRadius="14"
+                                Padding="10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Border Width="34" Height="34" CornerRadius="8" Background="#22FFFFFF" ClipToBounds="True">
+                                        <Image x:Name="CcMediaCoverImage" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="Đang phát"
+                                               Foreground="{DynamicResource PanelMutedTextBrush}"
+                                               FontSize="10.5"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,0,0,8">
+                                    <TextBlock x:Name="CcMediaTitleText"
+                                               Text="Chưa phát nhạc"
+                                               Foreground="{DynamicResource PanelTextBrush}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="CcMediaArtistText"
+                                               Text="Không có phiên media"
+                                               Foreground="{DynamicResource PanelMutedTextBrush}"
+                                               FontSize="11"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <UniformGrid Grid.Row="2" Columns="3">
+                                    <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                            Background="Transparent"
+                                            Padding="4,6"
+                                            Click="CcMediaPrev_Click"
+                                            ToolTip="Bài trước">
+                                        <Path Data="{StaticResource IconPrev}" Fill="{DynamicResource PanelTextBrush}" Width="12" Height="12" Stretch="Uniform" />
+                                    </Button>
+                                    <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                            Background="Transparent"
+                                            Padding="4,6"
+                                            Click="CcMediaPlayPause_Click"
+                                            ToolTip="Phát / Tạm dừng">
+                                        <Path x:Name="CcMediaPlayPauseIcon" Data="{StaticResource IconPlay}" Fill="{DynamicResource PanelTextBrush}" Width="13" Height="13" Stretch="Uniform" />
+                                    </Button>
+                                    <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                            Background="Transparent"
+                                            Padding="4,6"
+                                            Click="CcMediaNext_Click"
+                                            ToolTip="Bài tiếp">
+                                        <Path Data="{StaticResource IconNext}" Fill="{DynamicResource PanelTextBrush}" Width="12" Height="12" Stretch="Uniform" />
+                                    </Button>
+                                </UniformGrid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Hàng 2: 4 nút nhanh (Sáng/Tối, Chụp màn hình, Ghim app nổi, Chiếu màn hình) -->
+                    <UniformGrid Columns="4" Margin="0,0,0,8">
+                        <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                Padding="6,8"
+                                Margin="0,0,4,0"
+                                Click="CcDarkMode_Click"
+                                ToolTip="Chuyển Dark / Light Mode Windows">
+                            <StackPanel>
+                                <Border x:Name="CcDarkCircle" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentBlueBrush}" HorizontalAlignment="Center" Margin="0,0,0,4">
+                                    <Path Data="{StaticResource IconDarkMode}" Fill="White" Width="13" Height="13" Stretch="Uniform" />
+                                </Border>
+                                <TextBlock x:Name="CcDarkModeText" Text="Nền tối" Foreground="{DynamicResource PanelTextBrush}" FontSize="10.5" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                Padding="6,8"
+                                Margin="2,0"
+                                Click="CcCapture_Click"
+                                ToolTip="Chụp vùng chọn màn hình">
+                            <StackPanel>
+                                <Border Width="26" Height="26" CornerRadius="13" Background="#3F3F46" HorizontalAlignment="Center" Margin="0,0,0,4">
+                                    <Path Data="{StaticResource IconScissors}" Fill="White" Width="13" Height="13" Stretch="Uniform" />
+                                </Border>
+                                <TextBlock Text="Chụp ảnh" Foreground="{DynamicResource PanelTextBrush}" FontSize="10.5" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                Padding="6,8"
+                                Margin="2,0"
+                                Click="CcPinActiveApp_Click"
+                                ToolTip="Ghim / Bỏ ghim cửa sổ đang mở lên trên cùng">
+                            <StackPanel>
+                                <Border x:Name="CcPinCircle" Width="26" Height="26" CornerRadius="13" Background="#3F3F46" HorizontalAlignment="Center" Margin="0,0,0,4">
+                                    <Path Data="{StaticResource IconPin}" Fill="White" Width="12" Height="12" Stretch="Uniform" />
+                                </Border>
+                                <TextBlock x:Name="CcPinText" Text="Ghim app" Foreground="{DynamicResource PanelTextBrush}" FontSize="10.5" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                Padding="6,8"
+                                Margin="4,0,0,0"
+                                Click="CcProject_Click"
+                                ToolTip="Chế độ Chiếu / Mở rộng màn hình (Win + P)">
+                            <StackPanel>
+                                <Border Width="26" Height="26" CornerRadius="13" Background="#3F3F46" HorizontalAlignment="Center" Margin="0,0,0,4">
+                                    <Path Data="{StaticResource IconProject}" Fill="White" Width="13" Height="13" Stretch="Uniform" />
+                                </Border>
+                                <TextBlock Text="Trình chiếu" Foreground="{DynamicResource PanelTextBrush}" FontSize="10.5" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+
+                    <!-- Hàng 3: Thanh kéo Hiển thị (Brightness) -->
+                    <Border Background="{DynamicResource ControlBgBrush}" CornerRadius="14" Padding="10,8" Margin="0,0,0,8">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,4">
+                                <TextBlock Text="Hiển thị" Foreground="{DynamicResource PanelTextBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                                <TextBlock x:Name="CcBrightnessPercentText" Text="80%" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="11" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="{StaticResource IconBrightness}" Fill="{DynamicResource PanelMutedTextBrush}" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" />
+                                <Slider x:Name="CcBrightnessSlider"
+                                        Grid.Column="1"
+                                        Minimum="5"
+                                        Maximum="100"
+                                        TickFrequency="5"
+                                        IsSnapToTickEnabled="True"
+                                        Margin="6,0,0,0"
+                                        ValueChanged="CcBrightnessSlider_ValueChanged" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hàng 4: Thanh kéo Âm thanh (Sound) -->
+                    <Border Background="{DynamicResource ControlBgBrush}" CornerRadius="14" Padding="10,8">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,4">
+                                <TextBlock Text="Âm thanh" Foreground="{DynamicResource PanelTextBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                                <TextBlock x:Name="CcVolumePercentText" Text="100%" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="11" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0"
+                                        Style="{StaticResource RoundedPillButtonStyle}"
+                                        Background="Transparent"
+                                        Padding="3"
+                                        Click="VolumeMuteToggleBtn_Click"
+                                        ToolTip="Tắt / Bật tiếng">
+                                    <Path x:Name="CcVolumeIcon" Data="{StaticResource IconVolume}" Fill="{DynamicResource PanelTextBrush}" Width="13" Height="13" Stretch="Uniform" />
+                                </Button>
+                                <Slider x:Name="CcVolumeSlider"
+                                        Grid.Column="1"
+                                        Minimum="0"
+                                        Maximum="100"
+                                        TickFrequency="1"
+                                        IsSnapToTickEnabled="True"
+                                        Margin="6,0,0,0"
+                                        ValueChanged="CcVolumeSlider_ValueChanged" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP MENU THẢ XUỐNG DÙNG CHUNG -->
+        <Popup x:Name="MenuPopup"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Placement="Bottom"
+               VerticalOffset="6"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="6"
+                    MinWidth="225">
+                <ItemsControl x:Name="MenuItemsControl">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Separator Visibility="{Binding SeparatorVisibility}"
+                                           Background="{DynamicResource SeparatorBrush}"
+                                           Margin="8,4"
+                                           Height="1" />
+                                <Button Visibility="{Binding ItemVisibility}"
+                                        Style="{StaticResource DropdownItemButtonStyle}"
+                                        IsEnabled="{Binding IsEnabled}"
+                                        Tag="{Binding}"
+                                        Click="DropdownItem_Click">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="22" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Path Grid.Column="0"
+                                              Data="{Binding IconGeometry}"
+                                              Fill="{Binding IconBrush}"
+                                              Width="13"
+                                              Height="13"
+                                              Stretch="Uniform"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Title}"
+                                                   Foreground="{DynamicResource PanelTextBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding ShortcutText}"
+                                                   Foreground="{DynamicResource PanelMutedTextBrush}"
+                                                   FontSize="11.5"
+                                                   Margin="16,0,0,0"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Popup>
+
+        <!-- POPUP ỨNG DỤNG CHẠY NGẦM (KIỂU KHAY ICON BO GÓC) -->
+        <Popup x:Name="BgAppsPopup"
+               PlacementTarget="{Binding ElementName=BgAppsButton}"
+               Placement="Bottom"
+               HorizontalOffset="-90"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="BgAppsPopup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="12"
+                    Width="250">
+                <StackPanel>
+                    <DockPanel Margin="2,0,2,8">
+                        <TextBlock Text="Ứng dụng chạy ngầm" Foreground="{DynamicResource PanelTextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock x:Name="BgAppsCountText" Text="" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <ItemsControl x:Name="BgAppsItemsControl">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Width="48"
+                                        Height="48"
+                                        Margin="3"
+                                        Padding="6"
+                                        Style="{StaticResource RoundedPillButtonStyle}"
+                                        Tag="{Binding}"
+                                        ToolTip="{Binding Tooltip}"
+                                        Click="BgAppTile_Click"
+                                        MouseRightButtonUp="BgAppTile_RightClick">
+                                    <Image Source="{Binding Icon}"
+                                           Width="24"
+                                           Height="24"
+                                           Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock x:Name="BgAppsEmptyText"
+                               Text="Không có ứng dụng chạy ngầm đáng chú ý"
+                               Foreground="{DynamicResource PanelMutedTextBrush}"
+                               FontSize="11.5"
+                               Margin="4,6"
+                               Visibility="Collapsed" />
+
+                    <Separator Background="{DynamicResource SeparatorBrush}" Margin="4,8,4,6" Height="1" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Mở khay hệ thống Windows (Win + B)"
+                            Click="OpenSystemTrayOverflow_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Quản lý ứng dụng khởi động…"
+                            Click="OpenStartupApps_Click" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP TÌM KIẾM NHANH (SPOTLIGHT) -->
+        <Popup x:Name="SearchPopup"
+               PlacementTarget="{Binding ElementName=SearchButton}"
+               Placement="Bottom"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="SearchPopup_Opened"
+               Closed="SearchPopup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="10"
+                    Width="340">
+                <StackPanel>
+                    <TextBox x:Name="SearchQueryBox"
+                             Height="34"
+                             Style="{StaticResource RoundedTextBoxStyle}"
+                             FontSize="13"
+                             TextChanged="SearchQueryBox_TextChanged"
+                             KeyDown="SearchQueryBox_KeyDown" />
+
+                    <ScrollViewer MaxHeight="250" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                        <ItemsControl x:Name="SearchResultsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                                            Tag="{Binding}"
+                                            Click="SearchResultItem_Click">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" Foreground="{DynamicResource PanelTextBrush}" FontSize="12.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP HẸN GIỜ / POMODORO (BO GÓC ĐỒNG BỘ) -->
+        <Popup x:Name="TimerPopup"
+               PlacementTarget="{Binding ElementName=TimerButton}"
+               Placement="Bottom"
+               HorizontalOffset="-95"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="12"
+                    Width="252">
+                <StackPanel>
+                    <TextBlock Text="Hẹn giờ nhanh" Foreground="{DynamicResource PanelTextBrush}" FontSize="13" FontWeight="SemiBold" />
+                    <TextBlock x:Name="TimerPopupDisplayText"
+                               Text="00:00"
+                               Foreground="{DynamicResource AccentBlueBrush}"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Margin="0,4,0,8" />
+
+                    <UniformGrid Columns="4" Margin="0,0,0,8">
+                        <Button Style="{StaticResource RoundedPillButtonStyle}" Content="5p" Tag="5" Margin="0,0,3,0" Click="PresetTimer_Click" />
+                        <Button Style="{StaticResource RoundedPillButtonStyle}" Content="15p" Tag="15" Margin="2,0" Click="PresetTimer_Click" />
+                        <Button Style="{StaticResource RoundedPillButtonStyle}" Content="25p" Tag="25" Margin="2,0" Click="PresetTimer_Click" />
+                        <Button Style="{StaticResource RoundedPillButtonStyle}" Content="45p" Tag="45" Margin="3,0,0,0" Click="PresetTimer_Click" />
+                    </UniformGrid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TimerMinutesBox"
+                                 Text="10"
+                                 Height="30"
+                                 Style="{StaticResource RoundedTextBoxStyle}" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource RoundedPillButtonStyle}"
+                                Background="{DynamicResource AccentBlueBrush}"
+                                Foreground="White"
+                                Content="Bắt đầu (phút)"
+                                Padding="12,5"
+                                Click="StartCustomTimer_Click" />
+                    </Grid>
+
+                    <UniformGrid Columns="2">
+                        <Button x:Name="TimerPauseResumeBtn"
+                                Style="{StaticResource RoundedPillButtonStyle}"
+                                Content="Tạm dừng"
+                                Margin="0,0,3,0"
+                                Click="TimerPauseResume_Click" />
+                        <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                Content="Đặt lại"
+                                Margin="3,0,0,0"
+                                Click="TimerReset_Click" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP WI-FI -->
+        <Popup x:Name="WifiPopup"
+               PlacementTarget="{Binding ElementName=WifiButton}"
+               Placement="Bottom"
+               HorizontalOffset="-90"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="12"
+                    Width="240">
+                <StackPanel>
+                    <TextBlock Text="Kết nối Wi-Fi" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="11" />
+                    <TextBlock x:Name="WifiPopupSsidText" Text="Đang kiểm tra…" Foreground="{DynamicResource PanelTextBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,4" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="WifiPopupSignalText" Text="" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="12" Margin="0,0,0,8" />
+                    <Separator Background="{DynamicResource SeparatorBrush}" Margin="4,2,4,6" Height="1" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}" Content="Chọn mạng Wi-Fi…" Click="OpenWifiFlyout_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}" Content="Cài đặt Mạng &amp; Internet…" Click="OpenWifiSettings_Click" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP BLUETOOTH -->
+        <Popup x:Name="BluetoothPopup"
+               PlacementTarget="{Binding ElementName=BluetoothButton}"
+               Placement="Bottom"
+               HorizontalOffset="-90"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="12"
+                    Width="230">
+                <StackPanel>
+                    <TextBlock Text="Bluetooth" Foreground="{DynamicResource PanelMutedTextBrush}" FontSize="11" />
+                    <TextBlock x:Name="BluetoothPopupStatusText" Text="Đang kiểm tra…" Foreground="{DynamicResource PanelTextBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,8" />
+                    <Separator Background="{DynamicResource SeparatorBrush}" Margin="4,2,4,6" Height="1" />
+                    <Button x:Name="BluetoothToggleBtn" Style="{StaticResource DropdownItemButtonStyle}" Content="Bật / Tắt Bluetooth" Click="BluetoothToggle_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}" Content="Thiết bị &amp; Cài đặt Bluetooth…" Click="BluetoothSettings_Click" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP ĐỘ SÁNG & ÁNH SÁNG ĐÊM -->
+        <Popup x:Name="DisplayPopup"
+               PlacementTarget="{Binding ElementName=DisplayButton}"
+               Placement="Bottom"
+               HorizontalOffset="-100"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="12"
+                    Width="255">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock Text="Độ sáng màn hình" Foreground="{DynamicResource PanelTextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock x:Name="BrightnessPercentText" Text="80%" Foreground="#FBBF24" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Slider x:Name="BrightnessSlider"
+                            Minimum="5"
+                            Maximum="100"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="True"
+                            Margin="0,2,0,10"
+                            ValueChanged="BrightnessSlider_ValueChanged" />
+
+                    <Separator Background="{DynamicResource SeparatorBrush}" Margin="4,2,4,6" Height="1" />
+                    <Button x:Name="NightLightToggleBtn"
+                            Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Ánh sáng đêm (Night Light)"
+                            Click="NightLightToggle_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Cài đặt hiển thị &amp; Night Light…"
+                            Click="NightLightSettings_Click" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP ÂM THANH -->
+        <Popup x:Name="VolumePopup"
+               PlacementTarget="{Binding ElementName=VolumeButton}"
+               Placement="Bottom"
+               HorizontalOffset="-90"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="12"
+                    Width="250">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="Âm lượng hệ thống"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PanelTextBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="VolumePopupPercentText"
+                                   Text="100%"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBlueBrush}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <Slider x:Name="VolumeSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Margin="0,2,0,10"
+                            ValueChanged="VolumeSlider_ValueChanged" />
+
+                    <Separator Background="{DynamicResource SeparatorBrush}"
+                               Margin="4,2,4,6"
+                               Height="1" />
+
+                    <Button x:Name="VolumeMuteToggleBtn"
+                            Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Tắt tiếng"
+                            Click="VolumeMuteToggleBtn_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Cài đặt âm thanh…"
+                            Click="SoundSettingsButton_Click" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP CHI TIẾT PIN -->
+        <Popup x:Name="BatteryPopup"
+               PlacementTarget="{Binding ElementName=BatteryButton}"
+               Placement="Bottom"
+               HorizontalOffset="-95"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="12"
+                    Width="250">
+                <StackPanel>
+                    <TextBlock x:Name="BatteryPopupStatusText"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PanelTextBrush}" />
+                    <TextBlock x:Name="BatteryPopupTimeText"
+                               FontSize="12"
+                               Foreground="{DynamicResource PanelMutedTextBrush}"
+                               Margin="0,2,0,8" />
+                    <TextBlock x:Name="BatteryPopupCapacityText"
+                               FontSize="11.5"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource PanelMutedTextBrush}"
+                               Margin="0,0,0,10" />
+
+                    <TextBlock Text="Chế độ nguồn"
+                               FontSize="11"
+                               Foreground="{DynamicResource PanelMutedTextBrush}"
+                               Margin="0,0,0,2" />
+                    <TextBlock x:Name="BatteryPopupPowerModeText"
+                               FontSize="12.5"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource PanelTextBrush}"
+                               Margin="0,0,0,8" />
+
+                    <Separator Background="{DynamicResource SeparatorBrush}"
+                               Margin="4,2,4,6"
+                               Height="1" />
+
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Cài đặt Tiết kiệm pin"
+                            Click="BatterySaverButton_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Tùy chọn nguồn…"
+                            Click="PowerOptionsButton_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Khóa màn hình"
+                            Click="LockScreenButton_Click" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Ngủ (Sleep)"
+                            Click="SleepButton_Click" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP NGÔN NGỮ BÀN PHÍM -->
+        <Popup x:Name="KeyboardPopup"
+               PlacementTarget="{Binding ElementName=KeyboardButton}"
+               Placement="Bottom"
+               HorizontalOffset="-100"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="6"
+                    MinWidth="220">
+                <StackPanel>
+                    <StackPanel x:Name="KeyboardLayoutsListPanel" />
+                    <Separator Background="{DynamicResource SeparatorBrush}"
+                               Margin="6,4"
+                               Height="1" />
+                    <Button Style="{StaticResource DropdownItemButtonStyle}"
+                            Content="Cài đặt ngôn ngữ &amp; bàn phím…"
+                            Click="LanguageSettingsButton_Click" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- POPUP LỊCH THÁNG (TỰ VẼ KIỂU MACOS SẠCH ĐẸP, ĐỘ TƯƠNG PHẢN CAO) -->
+        <Popup x:Name="CalendarPopup"
+               PlacementTarget="{Binding ElementName=ClockButton}"
+               Placement="Bottom"
+               HorizontalOffset="-145"
+               VerticalOffset="6"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               Opened="Popup_Opened"
+               Closed="Popup_Closed">
+            <Border Background="{DynamicResource PopupBgBrush}"
+                    BorderBrush="{DynamicResource PopupBorderBrush}"
+                    BorderThickness="1.2"
+                    CornerRadius="14"
+                    Padding="14"
+                    Width="272">
+                <StackPanel>
+                    <TextBlock x:Name="CalendarTodayLabel"
+                               Foreground="{DynamicResource PanelMutedTextBrush}"
+                               FontSize="11.5"
+                               Margin="2,0,2,6" />
+
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock x:Name="CalendarMonthYearText"
+                                   Foreground="{DynamicResource PanelTextBrush}"
+                                   FontWeight="SemiBold"
+                                   FontSize="14.5"
+                                   VerticalAlignment="Center" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                    Content="‹"
+                                    Width="28"
+                                    Height="26"
+                                    Padding="0"
+                                    FontSize="14"
+                                    Margin="0,0,4,0"
+                                    Click="CalendarPrevMonth_Click" />
+                            <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                    Content="Hôm nay"
+                                    Height="26"
+                                    Padding="8,0"
+                                    FontSize="11.5"
+                                    Margin="0,0,4,0"
+                                    Click="CalendarToday_Click" />
+                            <Button Style="{StaticResource RoundedPillButtonStyle}"
+                                    Content="›"
+                                    Width="28"
+                                    Height="26"
+                                    Padding="0"
+                                    FontSize="14"
+                                    Click="CalendarNextMonth_Click" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Hàng thứ trong tuần -->
+                    <UniformGrid Columns="7" Margin="0,0,0,4">
+                        <TextBlock Text="T2" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PanelMutedTextBrush}" />
+                        <TextBlock Text="T3" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PanelMutedTextBrush}" />
+                        <TextBlock Text="T4" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PanelMutedTextBrush}" />
+                        <TextBlock Text="T5" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PanelMutedTextBrush}" />
+                        <TextBlock Text="T6" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PanelMutedTextBrush}" />
+                        <TextBlock Text="T7" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PanelMutedTextBrush}" />
+                        <TextBlock Text="CN" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="#F87171" />
+                    </UniformGrid>
+
+                    <!-- Lưới 42 ô ngày -->
+                    <UniformGrid x:Name="CalendarDaysGrid" Columns="7" Rows="6" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</Window>

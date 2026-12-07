@@ -1,0 +1,9 @@
+# Build artifacts & IDE caches
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.cache
+*.log

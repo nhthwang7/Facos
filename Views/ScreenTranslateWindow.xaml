@@ -1,0 +1,51 @@
+<Window x:Class="TopBar.Views.ScreenTranslateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dịch màn hình"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Black"
+        Cursor="Cross"
+        FontFamily="{StaticResource AppFontFamily}"
+        KeyDown="Window_KeyDown"
+        MouseLeftButtonDown="RootGrid_MouseLeftButtonDown"
+        MouseMove="RootGrid_MouseMove"
+        MouseLeftButtonUp="RootGrid_MouseLeftButtonUp"
+        MouseRightButtonUp="Window_MouseRightButtonUp">
+
+    <Grid x:Name="RootGrid">
+        <!-- Ảnh chụp màn hình đóng băng 1:1 -->
+        <Image x:Name="ScreenshotImage" Stretch="Fill" />
+
+        <!-- Lớp phủ tối nhẹ khi chọn vùng -->
+        <Rectangle x:Name="DimOverlay" Fill="#4D000000" />
+
+        <!-- Canvas chọn vùng và vẽ kết quả dịch đè lên từng khối -->
+        <Canvas x:Name="OverlayCanvas">
+            <Border x:Name="SelectionBox"
+                    Visibility="Collapsed"
+                    BorderBrush="#60A5FA"
+                    BorderThickness="2"
+                    Background="#183B82F6" />
+        </Canvas>
+
+        <!-- Thanh gợi ý thao tác phía trên -->
+        <Border x:Name="HintPill"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,16,0,0"
+                Background="#E6121214"
+                BorderBrush="#40FFFFFF"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="14,7">
+            <TextBlock x:Name="HintTextBlock"
+                       Text="Kéo để chọn vùng • Enter = cả màn hình • Esc = hủy"
+                       Foreground="#F5F5F7"
+                       FontSize="12.5"
+                       FontWeight="Medium" />
+        </Border>
+    </Grid>
+</Window>
